@@ -1,11 +1,11 @@
 <template>
-  <div class="dashboard fade-in">
+  <div class="dashboard">
     <div class="dashboard-header">
       <h1>Dashboard</h1>
       <p class="text-secondary">Welcome to Moss File Management System</p>
     </div>
 
-    <div class="dashboard-grid">
+    <div class="dashboard-content">
       <!-- Quick Stats -->
       <div class="card stats-card">
         <div class="card-header">
@@ -135,30 +135,15 @@ export default {
         // const stats = await this.$api.getStatistics()
         // const recentFiles = await this.$api.getRecentFiles()
         
-        // Mock data for now
+        // 清空样例数据，等待实际API实现
         this.stats = {
-          totalFiles: 1247,
-          totalSize: 2147483648, // 2GB in bytes
-          totalFolders: 45,
-          recentUploads: 12
+          totalFiles: 0,
+          totalSize: 0,
+          totalFolders: 0,
+          recentUploads: 0
         }
         
-        this.recentFiles = [
-          {
-            moss_id: '1',
-            original_filename: 'presentation.pdf',
-            file_size: 2048576,
-            file_type: 'document',
-            created_at: new Date().toISOString()
-          },
-          {
-            moss_id: '2',
-            original_filename: 'video_demo.mp4',
-            file_size: 52428800,
-            file_type: 'video',
-            created_at: new Date(Date.now() - 3600000).toISOString()
-          }
-        ]
+        this.recentFiles = []
       } catch (error) {
         console.error('Failed to load dashboard data:', error)
       }

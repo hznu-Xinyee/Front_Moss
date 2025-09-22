@@ -1,28 +1,101 @@
 /* Statistics Layout */
 .statistics {
-  max-width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg-secondary);
 }
 
 .statistics-header {
-  margin-bottom: var(--spacing-2xl);
+  padding: var(--spacing-lg) var(--spacing-xl);
+  background-color: var(--color-bg-primary);
+  border-bottom: 1px solid var(--color-border-light);
+  flex-shrink: 0;
 }
 
 .statistics-header h1 {
-  margin-bottom: var(--spacing-sm);
+  margin-bottom: var(--spacing-xs);
+  font-size: 2rem;
+  font-weight: 600;
 }
 
-.statistics-grid {
+.statistics-content {
+  flex: 1;
+  padding: var(--spacing-lg);
+  overflow-y: auto;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+  grid-template-columns: repeat(12, 1fr);
+  grid-template-rows: auto auto 1fr;
   gap: var(--spacing-lg);
-  grid-auto-rows: min-content;
+  grid-template-areas: 
+    "overview overview overview overview file-types file-types storage storage activity activity users users"
+    "overview overview overview overview file-types file-types storage storage activity activity users users"
+    "health health health health health health health health health health health health";
 }
 
-/* Overview Card */
+@media (max-width: 1400px) {
+  .statistics-content {
+    grid-template-areas: 
+      "overview overview overview overview overview overview file-types file-types file-types file-types file-types file-types"
+      "storage storage storage activity activity activity users users users health health health"
+      "storage storage storage activity activity activity users users users health health health";
+  }
+}
+
+@media (max-width: 1024px) {
+  .statistics-content {
+    grid-template-columns: repeat(6, 1fr);
+    grid-template-areas: 
+      "overview overview overview overview overview overview"
+      "file-types file-types file-types storage storage storage"
+      "activity activity activity users users users"
+      "health health health health health health";
+}
+}
+
+@media (max-width: 768px) {
+  .statistics-content {
+    grid-template-columns: 1fr;
+    grid-template-areas: 
+      "overview"
+      "file-types"
+      "storage"
+      "activity"
+      "users"
+      "health";
+  }
+  
+  .statistics-header {
+    padding: var(--spacing-md) var(--spacing-lg);
+  }
+}
+
+/* Card positioning */
 .overview-card {
-  grid-column: span 2;
+  grid-area: overview;
 }
 
+.file-types-card {
+  grid-area: file-types;
+}
+
+.storage-card {
+  grid-area: storage;
+}
+
+.activity-card {
+  grid-area: activity;
+}
+
+.users-card {
+  grid-area: users;
+}
+
+.health-card {
+  grid-area: health;
+}
+
+/* Card headers */
 .card-header {
   display: flex;
   align-items: center;
@@ -33,19 +106,32 @@
   animation: spin 1s linear infinite;
 }
 
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Overview Stats */
 .overview-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  grid-template-columns: repeat(2, 1fr);
   gap: var(--spacing-lg);
+}
+
+@media (max-width: 480px) {
+  .overview-stats {
+    grid-template-columns: 1fr;
+    gap: var(--spacing-md);
+  }
 }
 
 .overview-stat {
   display: flex;
   align-items: center;
   gap: var(--spacing-md);
-  padding: var(--spacing-lg);
+  padding: var(--spacing-md);
   background-color: var(--color-bg-secondary);
-  border-radius: var(--radius-lg);
+  border-radius: var(--radius-md);
   transition: transform var(--transition-fast);
 }
 
@@ -79,8 +165,8 @@
 }
 
 .stat-icon.users {
-  background-color: rgba(156, 39, 176, 0.1);
-  color: #9c27b0;
+  background-color: rgba(217, 48, 37, 0.1);
+  color: var(--color-error);
 }
 
 .stat-content {
@@ -88,19 +174,19 @@
 }
 
 .stat-value {
-  font-size: 1.75rem;
+  font-size: 1.5rem;
   font-weight: 600;
   color: var(--color-text-primary);
   margin-bottom: var(--spacing-xs);
 }
 
 .stat-label {
-  font-size: 14px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
   font-weight: 500;
 }
 
-/* File Types Card */
+/* File Types Chart */
 .file-types-chart {
   display: flex;
   flex-direction: column;
@@ -118,41 +204,41 @@
   align-items: center;
   gap: var(--spacing-sm);
   min-width: 120px;
+  flex-shrink: 0;
 }
 
 .file-type-icon {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
   display: flex;
   align-items: center;
   justify-content: center;
-  background-color: var(--color-bg-tertiary);
+  border-radius: var(--radius-sm);
 }
 
 .file-type-icon.type-image {
+  background-color: rgba(26, 115, 232, 0.1);
+  color: var(--color-accent);
+}
+
+.file-type-icon.type-document {
   background-color: rgba(19, 115, 51, 0.1);
   color: var(--color-success);
 }
 
 .file-type-icon.type-video {
-  background-color: rgba(26, 115, 232, 0.1);
-  color: var(--color-accent);
-}
-
-.file-type-icon.type-audio {
-  background-color: rgba(156, 39, 176, 0.1);
-  color: #9c27b0;
-}
-
-.file-type-icon.type-document {
   background-color: rgba(234, 134, 0, 0.1);
   color: var(--color-warning);
 }
 
+.file-type-icon.type-audio {
+  background-color: rgba(217, 48, 37, 0.1);
+  color: var(--color-error);
+}
+
 .file-type-icon.type-archive {
-  background-color: rgba(95, 99, 104, 0.1);
-  color: var(--color-text-secondary);
+  background-color: rgba(156, 39, 176, 0.1);
+  color: #9c27b0;
 }
 
 .file-type-details {
@@ -161,12 +247,11 @@
 
 .file-type-name {
   font-weight: 500;
-  color: var(--color-text-primary);
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: 2px;
 }
 
 .file-type-count {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
@@ -186,38 +271,44 @@
 }
 
 .file-type-fill.type-image {
+  background-color: var(--color-accent);
+}
+
+.file-type-fill.type-document {
   background-color: var(--color-success);
 }
 
 .file-type-fill.type-video {
-  background-color: var(--color-accent);
-}
-
-.file-type-fill.type-audio {
-  background-color: #9c27b0;
-}
-
-.file-type-fill.type-document {
   background-color: var(--color-warning);
 }
 
+.file-type-fill.type-audio {
+  background-color: var(--color-error);
+}
+
 .file-type-fill.type-archive {
-  background-color: var(--color-text-secondary);
+  background-color: #9c27b0;
 }
 
 .file-type-percentage {
-  font-size: 14px;
   font-weight: 500;
   color: var(--color-text-primary);
-  min-width: 50px;
+  min-width: 40px;
   text-align: right;
 }
 
-/* Storage Card */
+/* Storage Usage */
 .storage-overview {
   display: flex;
   align-items: center;
-  gap: var(--spacing-2xl);
+  gap: var(--spacing-xl);
+}
+
+@media (max-width: 640px) {
+  .storage-overview {
+    flex-direction: column;
+    gap: var(--spacing-lg);
+  }
 }
 
 .storage-circle {
@@ -241,7 +332,7 @@
 }
 
 .storage-label {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
@@ -256,8 +347,9 @@
   display: flex;
   align-items: center;
   gap: var(--spacing-sm);
-  font-size: 14px;
-  color: var(--color-text-primary);
+  padding: var(--spacing-sm);
+  background-color: var(--color-bg-secondary);
+  border-radius: var(--radius-md);
 }
 
 .storage-dot {
@@ -279,16 +371,18 @@
   background-color: var(--color-text-tertiary);
 }
 
-/* Activity Card */
+/* Activity Timeline */
 .activity-timeline {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .activity-item {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: var(--spacing-md);
   padding: var(--spacing-md);
   background-color: var(--color-bg-secondary);
@@ -303,7 +397,7 @@
 .activity-icon {
   width: 32px;
   height: 32px;
-  border-radius: var(--radius-sm);
+  border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -311,13 +405,13 @@
 }
 
 .activity-icon.upload {
-  background-color: rgba(19, 115, 51, 0.1);
-  color: var(--color-success);
+  background-color: rgba(26, 115, 232, 0.1);
+  color: var(--color-accent);
 }
 
 .activity-icon.download {
-  background-color: rgba(26, 115, 232, 0.1);
-  color: var(--color-accent);
+  background-color: rgba(19, 115, 51, 0.1);
+  color: var(--color-success);
 }
 
 .activity-icon.delete {
@@ -331,20 +425,21 @@
 
 .activity-description {
   font-weight: 500;
-  color: var(--color-text-primary);
   margin-bottom: var(--spacing-xs);
 }
 
 .activity-time {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
-/* Users Card */
+/* Users List */
 .users-list {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-md);
+  max-height: 300px;
+  overflow-y: auto;
 }
 
 .user-item {
@@ -370,7 +465,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 12px;
+  font-size: 0.875rem;
   font-weight: 600;
   flex-shrink: 0;
 }
@@ -394,16 +489,15 @@
 
 .user-name {
   font-weight: 500;
-  color: var(--color-text-primary);
   margin-bottom: var(--spacing-xs);
 }
 
 .user-stats {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
-/* Health Card */
+/* Health Items */
 .health-items {
   display: flex;
   flex-direction: column;
@@ -445,7 +539,6 @@
   width: 12px;
   height: 12px;
   border-radius: 50%;
-  animation: pulse 2s infinite;
 }
 
 .health-indicator.healthy .health-dot {
@@ -466,95 +559,16 @@
 
 .health-name {
   font-weight: 500;
-  color: var(--color-text-primary);
   margin-bottom: var(--spacing-xs);
 }
 
 .health-status {
-  font-size: 12px;
+  font-size: 0.875rem;
   color: var(--color-text-secondary);
 }
 
 .health-uptime {
-  font-size: 14px;
+  font-size: 0.875rem;
   font-weight: 500;
   color: var(--color-text-primary);
-}
-
-/* Responsive Design */
-@media (max-width: 1200px) {
-  .statistics-grid {
-    grid-template-columns: 1fr;
-  }
-  
-  .overview-card {
-    grid-column: span 1;
-  }
-  
-  .overview-stats {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
-
-@media (max-width: 768px) {
-  .statistics-grid {
-    gap: var(--spacing-md);
-  }
-  
-  .overview-stats {
-    grid-template-columns: 1fr;
-    gap: var(--spacing-md);
-  }
-  
-  .overview-stat {
-    padding: var(--spacing-md);
-  }
-  
-  .stat-icon {
-    width: 40px;
-    height: 40px;
-  }
-  
-  .stat-value {
-    font-size: 1.5rem;
-  }
-  
-  .storage-overview {
-    flex-direction: column;
-    gap: var(--spacing-lg);
-    text-align: center;
-  }
-  
-  .file-type-item {
-    flex-direction: column;
-    align-items: stretch;
-    gap: var(--spacing-sm);
-  }
-  
-  .file-type-bar {
-    margin: 0;
-  }
-  
-  .file-type-percentage {
-    text-align: center;
-  }
-}
-
-@media (max-width: 480px) {
-  .activity-item,
-  .user-item,
-  .health-item {
-    padding: var(--spacing-sm);
-  }
-  
-  .user-avatar {
-    width: 32px;
-    height: 32px;
-  }
-  
-  .user-rank {
-    width: 20px;
-    height: 20px;
-    font-size: 10px;
-  }
 } 

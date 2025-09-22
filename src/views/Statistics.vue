@@ -1,11 +1,11 @@
 <template>
-  <div class="statistics fade-in">
+  <div class="statistics">
     <div class="statistics-header">
       <h1>Statistics</h1>
       <p class="text-secondary">System analytics and file statistics</p>
     </div>
 
-    <div class="statistics-grid">
+    <div class="statistics-content">
       <!-- Overview Cards -->
       <div class="card overview-card">
         <div class="card-header">
@@ -324,52 +324,19 @@ export default {
         // const activity = await this.$api.getRecentActivity()
         // const users = await this.$api.getTopUsers()
         
-        // Mock data for now
+        // 清空样例数据，等待实际API实现
         this.stats = {
-          totalFiles: 12847,
-          totalSize: 5368709120, // 5GB
-          totalFolders: 245,
-          activeUsers: 28,
-          usedStorage: 3758096384, // 3.5GB
-          totalStorage: 10737418240 // 10GB
+          totalFiles: 0,
+          totalSize: 0,
+          totalFolders: 0,
+          activeUsers: 0,
+          usedStorage: 0,
+          totalStorage: 0
         }
         
-        this.fileTypes = [
-          { name: 'image', label: 'Images', count: 5420, percentage: 42.2 },
-          { name: 'document', label: 'Documents', count: 3210, percentage: 25.0 },
-          { name: 'video', label: 'Videos', count: 2150, percentage: 16.7 },
-          { name: 'audio', label: 'Audio', count: 1567, percentage: 12.2 },
-          { name: 'archive', label: 'Archives', count: 500, percentage: 3.9 }
-        ]
-        
-        this.recentActivity = [
-          {
-            id: 1,
-            type: 'upload',
-            description: 'user1 uploaded presentation.pdf',
-            timestamp: new Date()
-          },
-          {
-            id: 2,
-            type: 'download',
-            description: 'user2 downloaded video_demo.mp4',
-            timestamp: new Date(Date.now() - 300000)
-          },
-          {
-            id: 3,
-            type: 'delete',
-            description: 'user3 deleted old_file.txt',
-            timestamp: new Date(Date.now() - 600000)
-          }
-        ]
-        
-        this.topUsers = [
-          { name: 'Alice Johnson', fileCount: 1247, totalSize: 2147483648 },
-          { name: 'Bob Smith', fileCount: 892, totalSize: 1073741824 },
-          { name: 'Carol Davis', fileCount: 654, totalSize: 536870912 },
-          { name: 'David Wilson', fileCount: 432, totalSize: 268435456 },
-          { name: 'Eva Brown', fileCount: 321, totalSize: 134217728 }
-        ]
+        this.fileTypes = []
+        this.recentActivity = []
+        this.topUsers = []
         
       } catch (error) {
         console.error('Failed to load statistics:', error)

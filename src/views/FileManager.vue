@@ -1,11 +1,19 @@
 <template>
-  <div class="file-manager fade-in">
+  <div class="file-manager">
     <div class="file-manager-header">
       <div class="header-left">
         <h1>File Manager</h1>
         <p class="text-secondary">Manage your files and folders</p>
       </div>
       <div class="header-actions">
+        <button class="btn btn-secondary" @click="showCreateFolderModal = true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+            <line x1="12" y1="11" x2="12" y2="17"/>
+            <line x1="9" y1="14" x2="15" y2="14"/>
+          </svg>
+          New Folder
+        </button>
         <button class="btn btn-primary" @click="showUploadModal = true">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
@@ -95,7 +103,8 @@
         </p>
       </div>
       
-      <div v-else class="file-list" :class="viewMode">
+      <div v-else class="file-list-container">
+        <div class="file-list" :class="viewMode">
         <div 
           v-for="file in paginatedFiles" 
           :key="file.moss_id"
@@ -190,6 +199,7 @@
         >
           Next
         </button>
+        </div>
       </div>
     </div>
 
@@ -223,6 +233,45 @@
         </div>
       </div>
     </div>
+
+    <!-- Create Folder Modal -->
+    <div v-if="showCreateFolderModal" class="modal-overlay" @click="showCreateFolderModal = false">
+      <div class="modal create-folder-modal" @click.stop>
+        <div class="modal-header">
+          <h3>Create New Folder</h3>
+          <button class="btn btn-ghost btn-sm" @click="showCreateFolderModal = false">×</button>
+        </div>
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="folderName" class="form-label">Folder Name</label>
+            <input 
+              id="folderName"
+              v-model="newFolderName"
+              type="text" 
+              class="input"
+              placeholder="Enter folder name..."
+              @keyup.enter="createFolder"
+              ref="folderNameInput"
+            />
+            <div v-if="folderNameError" class="error-message">
+              {{ folderNameError }}
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button class="btn btn-ghost" @click="showCreateFolderModal = false">
+              Cancel
+            </button>
+            <button 
+              class="btn btn-primary" 
+              @click="createFolder"
+              :disabled="!canCreateFolder"
+            >
+              Create Folder
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
@@ -248,7 +297,10 @@ export default {
       viewMode: 'list', // 'list' or 'grid'
       currentPage: 1,
       itemsPerPage: 20,
-      showUploadModal: false
+      showUploadModal: false,
+      showCreateFolderModal: false,
+      newFolderName: '',
+      folderNameError: ''
     }
   },
   computed: {
@@ -277,10 +329,34 @@ export default {
       }
       
       return pages
+    },
+    
+    canCreateFolder() {
+      return this.newFolderName && this.newFolderName.trim() && !this.folderNameError
     }
   },
   async mounted() {
     await this.loadFiles()
+  },
+  watch: {
+    newFolderName() {
+      // Clear error when user types
+      this.folderNameError = ''
+    },
+    showCreateFolderModal(newVal) {
+      if (newVal) {
+        // Focus input when modal opens
+        this.$nextTick(() => {
+          if (this.$refs.folderNameInput) {
+            this.$refs.folderNameInput.focus()
+          }
+        })
+      } else {
+        // Reset form when modal closes
+        this.newFolderName = ''
+        this.folderNameError = ''
+      }
+    }
   },
   methods: {
     async loadFiles() {
@@ -290,33 +366,8 @@ export default {
         // const response = await this.$api.getFiles()
         // this.files = response.data
         
-        // Mock data for now
-        this.files = [
-          {
-            moss_id: '1',
-            original_filename: 'presentation.pdf',
-            file_size: 2048576,
-            file_type: 'document',
-            created_at: new Date().toISOString(),
-            created_by: 'user1'
-          },
-          {
-            moss_id: '2',
-            original_filename: 'video_demo.mp4',
-            file_size: 52428800,
-            file_type: 'video',
-            created_at: new Date(Date.now() - 3600000).toISOString(),
-            created_by: 'user2'
-          },
-          {
-            moss_id: '3',
-            original_filename: 'image_001.jpg',
-            file_size: 1024000,
-            file_type: 'image',
-            created_at: new Date(Date.now() - 7200000).toISOString(),
-            created_by: 'user1'
-          }
-        ]
+        // 清空样例数据，等待实际API实现
+        this.files = []
         
         this.applyFilters()
       } catch (error) {
@@ -455,6 +506,87 @@ export default {
     async handleUploadComplete() {
       this.showUploadModal = false
       await this.loadFiles() // Refresh file list
+    },
+
+    async createFolder() {
+      console.log('createFolder called with name:', this.newFolderName)
+      console.log('folderNameError:', this.folderNameError)
+      console.log('canCreateFolder:', this.canCreateFolder)
+      
+      // Validate folder name
+      if (!this.validateFolderName()) {
+        console.log('Validation failed')
+        return
+      }
+
+      try {
+        // TODO: Implement create folder API call
+        console.log('Create folder:', this.newFolderName)
+        
+        // Mock folder creation for now
+        const newFolder = {
+          moss_id: 'folder_' + Date.now(),
+          original_filename: this.newFolderName,
+          file_size: 0,
+          file_type: 'folder',
+          created_at: new Date().toISOString(),
+          created_by: 'current_user',
+          is_folder: true
+        }
+        
+        this.files.unshift(newFolder)
+        this.applyFilters()
+        
+        // Close modal and reset form
+        this.showCreateFolderModal = false
+        this.newFolderName = ''
+        this.folderNameError = ''
+        
+      } catch (error) {
+        console.error('Create folder failed:', error)
+        this.folderNameError = 'Failed to create folder. Please try again.'
+      }
+    },
+
+    validateFolderName() {
+      const name = this.newFolderName.trim()
+      console.log('validateFolderName called with:', name)
+      
+      // Basic validation
+      if (!name) {
+        console.log('Validation failed: empty name')
+        this.folderNameError = 'Folder name is required'
+        return false
+      }
+      
+      if (name.length > 255) {
+        this.folderNameError = 'Folder name is too long'
+        return false
+      }
+      
+      // Check for invalid characters
+      if (/[<>:"/\\|?*]/.test(name)) {
+        this.folderNameError = 'Invalid characters in folder name'
+        return false
+      }
+      
+      // Check for existing folder (simplified)
+      if (this.files) {
+        const exists = this.files.some(file => 
+          file.file_type === 'folder' && 
+          file.original_filename.toLowerCase() === name.toLowerCase()
+        )
+        
+        if (exists) {
+          this.folderNameError = 'Folder already exists'
+          return false
+        }
+      }
+      
+      // Clear error if validation passes
+      console.log('Validation passed for:', name)
+      this.folderNameError = ''
+      return true
     },
     
     formatFileSize(bytes) {

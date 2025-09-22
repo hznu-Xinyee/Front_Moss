@@ -37,6 +37,11 @@
         <line x1="10" y1="12" x2="14" y2="12"/>
       </template>
       
+      <!-- Folder -->
+      <template v-else-if="type === 'folder'">
+        <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>
+      </template>
+      
       <!-- Default file -->
       <template v-else>
         <path d="M14,2H6A2,2 0 0,0 4,4V20A2,2 0 0,0 6,22H18A2,2 0 0,0 20,20V8L14,2Z"/>
@@ -53,7 +58,7 @@ export default {
     type: {
       type: String,
       default: 'file',
-      validator: value => ['image', 'video', 'audio', 'document', 'archive', 'file'].includes(value)
+      validator: value => ['image', 'video', 'audio', 'document', 'archive', 'folder', 'file'].includes(value)
     }
   }
 }

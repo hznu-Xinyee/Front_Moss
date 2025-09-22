@@ -7,10 +7,9 @@
 
 .main-content {
   flex: 1;
-  padding: var(--spacing-lg);
-  max-width: 1400px;
-  margin: 0 auto;
   width: 100%;
+  height: calc(100vh - 64px); /* 减去header高度 */
+  overflow: hidden;
 }
 
 /* Header styles */
